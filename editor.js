@@ -1,5 +1,5 @@
 'use strict';
-/* Rich-text Note: several sections (Mental Notes, Technical Notes, Notes, Parenting & family, Self Growth, My beloved half, My feelings), stored in IndexedDB (not localStorage), with backup / restore.
+/* Rich-text Note: several sections (Mental Notes, Technical Notes, Notes, Parenting & family, Self Growth, My beloved half, My feelings, then the 7 Habits), stored in IndexedDB (not localStorage), with backup / restore.
    Uses a contenteditable surface; no external libraries, works offline. */
 
 // ---------- which app / which sections ----------
@@ -13,6 +13,13 @@ const SECTIONS = [
   { name: 'Self Growth', key: `note:${APP_ID}:selfgrowth` },
   { name: 'My beloved half', key: `note:${APP_ID}:belovedhalf` },
   { name: 'My feelings', key: `note:${APP_ID}:feelings` },
+  { name: 'Be Proactive', key: `note:${APP_ID}:habit1` },
+  { name: 'Begin with the End in Mind', key: `note:${APP_ID}:habit2` },
+  { name: 'Put First Things First', key: `note:${APP_ID}:habit3` },
+  { name: 'Think Win-Win', key: `note:${APP_ID}:habit4` },
+  { name: 'Seek First to Understand, Then to Be Understood', key: `note:${APP_ID}:habit5` },
+  { name: 'Synergize', key: `note:${APP_ID}:habit6` },
+  { name: 'Sharpen the Saw', key: `note:${APP_ID}:habit7` },
 ];   // new areas go at the END: the remembered position (an index) of the existing ones stays valid
 
 // ---------- IndexedDB ----------
