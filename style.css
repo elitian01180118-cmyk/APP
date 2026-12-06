@@ -91,3 +91,26 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .row .btn.seg{flex:1}
 .dimrow{display:flex;align-items:center;gap:10px;margin:14px 2px 0;color:var(--mute);font-size:15px}
 .dimrow input{width:auto;padding:0;margin:0;border:0}
+
+/* Area menu: frosted full-screen list, rows slide in one after another from the top; hover / press = darker + bold. */
+.secmenu{position:fixed;inset:0;z-index:50;background:var(--navbg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  opacity:0;transition:opacity .2s ease;overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 40px)}
+.secmenu[hidden]{display:none}
+.secmenu.show{opacity:1}
+.secclose{position:fixed;top:calc(env(safe-area-inset-top) + 14px);right:12px;width:44px;height:44px;border:0;background:none;
+  color:var(--mute);font-size:30px;line-height:1;z-index:2}
+#seclist{list-style:none;margin:0 auto;padding:0;max-width:520px}
+#seclist li{opacity:0;transform:translateY(-12px)}
+.secmenu.show #seclist li{animation:secIn .45s cubic-bezier(.22,.8,.3,1) forwards;animation-delay:calc(var(--i) * 34ms)}
+@keyframes secIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+#seclist button{position:relative;display:block;width:100%;text-align:left;background:none;border:0;padding:11px 0 11px 18px;
+  font:inherit;font-size:22px;line-height:1.25;color:var(--mute);transition:color .15s ease}
+#seclist button span{display:inline-block}
+#seclist button span::after{content:attr(data-text);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:700}
+#seclist button[aria-current]{color:var(--fg);font-weight:600}
+#seclist button[aria-current]::before{content:'';position:absolute;left:2px;top:50%;width:6px;height:6px;border-radius:50%;background:var(--fg);transform:translateY(-50%)}
+@media (hover:hover){#seclist button:hover{color:var(--fg);font-weight:700}}
+#seclist button:active,#seclist button:focus-visible{color:var(--fg);font-weight:700;outline:0}
+body.menuopen{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.secmenu.show #seclist li{animation-duration:.01s;animation-delay:0s}}

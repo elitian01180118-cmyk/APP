@@ -65,7 +65,9 @@ const plainToHtml = t => t.split(/\n/).map(l => l ? `<p>${esc(l)}</p>` : '<p><br
 
 // ---------- state ----------
 const ed = document.getElementById('note');            // the contenteditable surface
-let noteIdx = store.get(`note:${APP_ID}:section`, 2);
+const savedKey = store.get(`note:${APP_ID}:sectionKey`, null);          // the last area is remembered by its key, so reordering / adding areas never shifts it
+let noteIdx = savedKey ? SECTIONS.findIndex(s => s.key === savedKey) : -1;
+if (noteIdx < 0) noteIdx = store.get(`note:${APP_ID}:section`, 2);         // older versions saved a position number
 if (!Number.isInteger(noteIdx) || noteIdx < 0 || noteIdx >= SECTIONS.length) noteIdx = 2;
 let loaded = false, saveTimer = null, lastRange = null, lastSaved = null;
 
@@ -127,12 +129,38 @@ document.addEventListener('selectionchange', () => { if (document.activeElement 
 ed.addEventListener('click', () => updateToolbar());
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 addEventListener('pagehide', saveNow);
-$('note-title').addEventListener('click', async () => {
+// ---------- area menu: tap the title, pick an area ----------
+const menu = $('secmenu'), seclist = $('seclist');
+let menuTimer = 0;
+function openMenu() {
+  clearTimeout(menuTimer);
+  seclist.innerHTML = '';
+  SECTIONS.forEach((s, i) => {
+    const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('span');
+    li.style.setProperty('--i', i);                                          // each row starts a little after the one above it
+    b.type = 'button'; b.dataset.i = i; b.dataset.name = s.name; if (i === noteIdx) b.setAttribute('aria-current', 'true');
+    t.textContent = s.name; t.dataset.text = s.name;                         // data-text reserves the bold width so rows do not jump on hover
+    b.appendChild(t); li.appendChild(b); seclist.appendChild(li);
+  });
+  menu.hidden = false; menu.scrollTop = 0; document.body.classList.add('menuopen');
+  requestAnimationFrame(() => requestAnimationFrame(() => menu.classList.add('show')));
+}
+function closeMenu() {
+  menu.classList.remove('show'); document.body.classList.remove('menuopen');
+  clearTimeout(menuTimer); menuTimer = setTimeout(() => { menu.hidden = true; }, 220);
+}
+$('note-title').addEventListener('click', openMenu);
+menu.addEventListener('click', async ev => {
+  if (ev.target === menu || ev.target.closest('.secclose')) return closeMenu();
+  const b = ev.target.closest('button[data-i]'); if (!b) return;
+  const i = +b.dataset.i; closeMenu();
+  if (i === noteIdx) return;
   await saveNow();
-  noteIdx = (noteIdx + 1) % SECTIONS.length;
-  store.set(`note:${APP_ID}:section`, noteIdx);
+  noteIdx = i;
+  store.set(`note:${APP_ID}:sectionKey`, SECTIONS[i].key); store.set(`note:${APP_ID}:section`, i);
   showNote();
 });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !menu.hidden) closeMenu(); });
 
 // ---------- paste: keep structure, drop everything risky ----------
 ed.addEventListener('paste', async e => {
